@@ -1,0 +1,666 @@
+//////////////////////////////////////////////////////
+// RESTAURANT MANAGEMENT SYSTEM — AI + ACCOUNTING READY
+// Includes Swiggy/Zomato integration, RBAC, forecasting,
+// full journal accounting, AI feedback loop, and event logging.
+//////////////////////////////////////////////////////
+
+//////////////////////////////////////////////////////
+// ENUMS
+//////////////////////////////////////////////////////
+
+Enum table_status {
+  free
+  occupied
+  reserved
+}
+
+Enum unit {
+  kg
+  liter
+  piece
+  pack
+}
+
+Enum category {
+  Starters
+  Mains
+  Desserts
+  Drinks
+}
+
+Enum order_type {
+  "Dine-In"
+  Takeaway
+  Online
+}
+
+Enum order_status {
+  New
+  Preparing
+  Completed
+  Delivered
+}
+
+Enum staff_role {
+  manager
+  chef
+  waiter
+  cleaner
+  cashier
+  other
+}
+
+Enum assignment_status {
+  Assigned
+  Picked
+  Delivered
+}
+
+Enum reservation_status {
+  Booked
+  Arrived
+  Cancelled
+  "No-Show"
+}
+
+Enum discount_type {
+  percentage
+  fixed
+}
+
+Enum payment_method {
+  Cash
+  Card
+  UPI
+  Online
+}
+
+Enum payment_status {
+  Paid
+  Refunded
+  Pending
+}
+
+Enum purchase_status {
+  Ordered
+  Received
+  Invoiced
+}
+
+Enum account_type {
+  Asset
+  Liability
+  Equity
+  Income
+  Expense
+}
+
+Enum entry_type {
+  Debit
+  Credit
+}
+
+Enum filing_status {
+  Generated
+  Filed
+  Paid
+}
+
+Enum order_history_type {
+  "Dine-In"
+  Takeaway
+  Online
+}
+
+Enum day_type {
+  "Non-Festive"
+  Sunday
+  Festive
+}
+
+Enum queue_status {
+  Waiting
+  Seated
+  Cancelled
+}
+
+Enum log_action {
+  Insert
+  Update
+  Delete
+}
+
+//////////////////////////////////////////////////////
+// CORE TABLES
+//////////////////////////////////////////////////////
+
+Table Restaurants {
+  restaurant_id bigint [pk, increment]
+  name varchar(100) [not null]
+  address text
+  gst_number varchar(50)
+  timezone varchar(50) [default: 'Asia/Kolkata']
+  currency varchar(10) [default: 'INR']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  Indexes {
+    name
+    gst_number
+  }
+}
+
+Table Tables {
+  table_id bigint [pk, increment]
+  restaurant_id bigint [not null, ref: > Restaurants.restaurant_id]
+  table_name varchar(50) [not null]
+  seating_capacity int [not null]
+  status table_status [default: 'free']
+  qr_code_url varchar(255) [unique]
+  location varchar(100)
+
+  Indexes {
+    (restaurant_id, status)
+    restaurant_id
+  }
+}
+
+Table InventoryItems {
+  inventory_id bigint [pk, increment]
+  restaurant_id bigint [not null, ref: > Restaurants.restaurant_id]
+  name varchar(100) [not null]
+  unit unit [not null]
+  current_stock decimal(14,2) [default: 0.00]
+  low_stock_threshold decimal(14,2) [default: 10.00]
+  reorder_point decimal(14,2)
+  preferred_supplier_id bigint [ref: > Suppliers.supplier_id]
+  is_active boolean [default: true]
+  last_updated timestamp
+
+  Indexes {
+    (restaurant_id, name)
+    is_active
+  }
+}
+
+Table MenuItems {
+  item_id bigint [pk, increment]
+  restaurant_id bigint [not null, ref: > Restaurants.restaurant_id]
+  name varchar(100) [not null]
+  category category [not null]
+  price decimal(12,2) [not null]
+  cost_price decimal(12,2)
+  description text
+  allergens varchar(255)
+  image_url varchar(255)
+  is_available boolean [default: true]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  Indexes {
+    (restaurant_id, category)
+    (restaurant_id, is_available)
+  }
+}
+
+Table Recipes {
+  recipe_id bigint [pk, increment]
+  item_id bigint [not null, ref: > MenuItems.item_id]
+  inventory_id bigint [not null, ref: > InventoryItems.inventory_id]
+  quantity_needed decimal(14,4) [not null]
+
+  Indexes {
+    item_id
+    inventory_id
+  }
+}
+
+Table Customers {
+  customer_id bigint [pk, increment]
+  phone_number varchar(15) [unique]
+  email varchar(150) [unique]
+  name varchar(100)
+  loyalty_points int [default: 0]
+  preferences json
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  Indexes {
+    phone_number
+    email
+  }
+}
+
+//////////////////////////////////////////////////////
+// ORDERING SYSTEM
+//////////////////////////////////////////////////////
+
+Table Orders {
+  order_id bigint [pk, increment]
+  restaurant_id bigint [not null, ref: > Restaurants.restaurant_id]
+  table_id bigint [ref: > Tables.table_id]
+  customer_id bigint [ref: > Customers.customer_id]
+  order_type order_type [not null]
+  order_status order_status [default: 'New']
+  order_time timestamp [default: `CURRENT_TIMESTAMP`, not null]
+  total_amount decimal(12,2)
+  discount_amount decimal(12,2) [default: 0.00]
+  tax_amount decimal(12,2) [default: 0.00]
+  is_void boolean [default: false]
+
+  Indexes {
+    (restaurant_id, order_status)
+    (restaurant_id, order_time)
+  }
+}
+
+Table OrderItems {
+  order_item_id bigint [pk, increment]
+  order_id bigint [not null, ref: > Orders.order_id]
+  item_id bigint [not null, ref: > MenuItems.item_id]
+  quantity int [not null]
+  customization text
+  item_price decimal(12,2) [not null]
+  applied_discounts json
+
+  Indexes {
+    order_id
+    item_id
+  }
+}
+
+Table OrderAssignments {
+  assignment_id bigint [pk, increment]
+  order_id bigint [not null, ref: > Orders.order_id]
+  staff_id bigint [not null, ref: > Staff.staff_id]
+  assigned_time timestamp [default: `CURRENT_TIMESTAMP`, not null]
+  status assignment_status [default: 'Assigned']
+
+  Indexes {
+    (order_id, staff_id)
+  }
+}
+
+Table Reservations {
+  reservation_id bigint [pk, increment]
+  restaurant_id bigint [not null, ref: > Restaurants.restaurant_id]
+  customer_id bigint [ref: > Customers.customer_id]
+  table_id bigint [ref: > Tables.table_id]
+  reservation_time datetime [not null]
+  party_size int [not null]
+  status reservation_status [default: 'Booked']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  Indexes {
+    (restaurant_id, reservation_time)
+    status
+  }
+}
+
+Table Discounts {
+  discount_id bigint [pk, increment]
+  restaurant_id bigint [not null, ref: > Restaurants.restaurant_id]
+  name varchar(100) [not null]
+  type discount_type [not null]
+  value decimal(10,2) [not null]
+  description text
+  is_active boolean [default: true]
+
+  Indexes {
+    (restaurant_id, is_active)
+  }
+}
+
+Table Taxes {
+  tax_id bigint [pk, increment]
+  restaurant_id bigint [not null, ref: > Restaurants.restaurant_id]
+  name varchar(100) [not null]
+  rate decimal(7,4) [not null]
+  description text
+  is_active boolean [default: true]
+
+  Indexes {
+    (restaurant_id, is_active)
+  }
+}
+
+Table FinalBills {
+  bill_id bigint [pk, increment]
+  order_id bigint [not null, ref: > Orders.order_id]
+  item_subtotal decimal(12,2) [not null]
+  total_discounts decimal(12,2) [default: 0.00]
+  total_taxes decimal(12,2) [default: 0.00]
+  final_amount decimal(12,2) [not null]
+  bill_date timestamp [default: `CURRENT_TIMESTAMP`, not null]
+  ai_generated boolean [default: false]
+  journal_created boolean [default: false]
+
+  Indexes {
+    (order_id, bill_date)
+  }
+}
+
+Table BillDiscounts {
+  bill_discount_id bigint [pk, increment]
+  bill_id bigint [not null, ref: > FinalBills.bill_id]
+  discount_id bigint [not null, ref: > Discounts.discount_id]
+  applied_amount decimal(12,2) [not null]
+}
+
+Table BillTaxes {
+  bill_tax_id bigint [pk, increment]
+  bill_id bigint [not null, ref: > FinalBills.bill_id]
+  tax_id bigint [not null, ref: > Taxes.tax_id]
+  applied_amount decimal(12,2) [not null]
+}
+
+Table Payments {
+  payment_id bigint [pk, increment]
+  bill_id bigint [not null, ref: > FinalBills.bill_id]
+  amount decimal(12,2) [not null]
+  payment_method payment_method [not null]
+  payment_time timestamp [default: `CURRENT_TIMESTAMP`, not null]
+  gst_details json
+  status payment_status [default: 'Paid']
+  external_reference varchar(200)
+  ai_generated boolean [default: false]
+  journal_created boolean [default: false]
+}
+
+//////////////////////////////////////////////////////
+// SUPPLIER & PURCHASE MANAGEMENT
+//////////////////////////////////////////////////////
+
+Table Suppliers {
+  supplier_id bigint [pk, increment]
+  restaurant_id bigint [not null, ref: > Restaurants.restaurant_id]
+  name varchar(100) [not null]
+  phone_number varchar(15)
+  email varchar(100)
+  address text
+  gst_number varchar(50)
+  is_active boolean [default: true]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+}
+
+Table Purchases {
+  purchase_id bigint [pk, increment]
+  supplier_id bigint [not null, ref: > Suppliers.supplier_id]
+  purchase_date timestamp [default: `CURRENT_TIMESTAMP`, not null]
+  status purchase_status [default: 'Ordered']
+  total_amount decimal(12,2)
+  created_by bigint [ref: > Staff.staff_id]
+}
+
+Table PurchaseItems {
+  purchase_item_id bigint [pk, increment]
+  purchase_id bigint [not null, ref: > Purchases.purchase_id]
+  inventory_id bigint [not null, ref: > InventoryItems.inventory_id]
+  quantity decimal(14,2) [not null]
+  item_price decimal(12,2) [not null]
+}
+
+Table PurchaseBills {
+  purchase_bill_id bigint [pk, increment]
+  purchase_id bigint [not null, ref: > Purchases.purchase_id]
+  item_subtotal decimal(12,2) [not null]
+  total_taxes decimal(12,2) [default: 0.00]
+  final_amount decimal(12,2) [not null]
+  bill_date timestamp [default: `CURRENT_TIMESTAMP`, not null]
+  ai_generated boolean [default: false]
+  journal_created boolean [default: false]
+}
+
+Table PurchaseBillTaxes {
+  purchase_bill_tax_id bigint [pk, increment]
+  purchase_bill_id bigint [not null, ref: > PurchaseBills.purchase_bill_id]
+  tax_id bigint [not null, ref: > Taxes.tax_id]
+  applied_amount decimal(12,2) [not null]
+}
+
+//////////////////////////////////////////////////////
+// ACCOUNTING SYSTEM
+//////////////////////////////////////////////////////
+
+Table AccountTypes {
+  type_id bigint [pk, increment]
+  name account_type [not null]
+}
+
+Table Accounts {
+  account_id bigint [pk, increment]
+  restaurant_id bigint [ref: > Restaurants.restaurant_id, not null]
+  name varchar(100) [not null, unique]
+  type_id bigint [not null, ref: > AccountTypes.type_id]
+  parent_account_id bigint [ref: > Accounts.account_id]
+  description text
+  balance decimal(15,2) [default: 0.00]
+  is_active boolean [default: true]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+}
+
+Table AccountLinks {
+  link_id bigint [pk, increment]
+  account_id bigint [ref: > Accounts.account_id]
+  entity_type varchar(50)
+  entity_id bigint
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+}
+
+Table JournalEntries {
+  journal_id bigint [pk, increment]
+  restaurant_id bigint [not null, ref: > Restaurants.restaurant_id]
+  entry_date timestamp [default: `CURRENT_TIMESTAMP`, not null]
+  description text
+  reference_id bigint
+  reference_type varchar(50)
+  ai_generated boolean [default: false]
+  ai_log_id bigint [ref: > AIAssistLogs.ai_log_id]
+  source varchar(100)
+}
+
+Table JournalLines {
+  line_id bigint [pk, increment]
+  journal_id bigint [not null, ref: > JournalEntries.journal_id]
+  account_id bigint [not null, ref: > Accounts.account_id]
+  amount decimal(15,2) [not null]
+  entry_type entry_type [not null]
+  description text
+}
+
+//////////////////////////////////////////////////////
+// AI MODELS & FEEDBACK
+//////////////////////////////////////////////////////
+
+Table AIModelMetadata {
+  model_id bigint [pk, increment]
+  model_name varchar(100)
+  version varchar(50)
+  training_date date
+  accuracy_score decimal(5,2)
+  metadata json
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+}
+
+Table AIModelTrainingLogs {
+  training_log_id bigint [pk, increment]
+  model_id bigint [ref: > AIModelMetadata.model_id]
+  dataset_info json
+  training_metrics json
+  training_duration decimal(10,2)
+  status varchar(50) [default: 'Completed']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+}
+
+Table Predictions {
+  prediction_id bigint [pk, increment]
+  item_id bigint [not null, ref: > MenuItems.item_id]
+  predicted_quantity int [not null]
+  prediction_date date [not null]
+  day_type day_type [not null]
+  confidence_score decimal(5,2)
+  factors json
+  model_id bigint [ref: > AIModelMetadata.model_id]
+}
+
+Table InventoryForecasts {
+  forecast_id bigint [pk, increment]
+  inventory_id bigint [not null, ref: > InventoryItems.inventory_id]
+  predicted_demand decimal(14,2)
+  prediction_date date
+  confidence_score decimal(5,2)
+  ai_model_version varchar(50)
+  factors json
+}
+
+Table AIAssistLogs {
+  ai_log_id bigint [pk, increment]
+  restaurant_id bigint [ref: > Restaurants.restaurant_id]
+  module varchar(50)
+  recommendation text
+  parameters json
+  confidence_score decimal(5,2)
+  executed boolean [default: false]
+  executed_by bigint [ref: > Staff.staff_id]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  model_id bigint [ref: > AIModelMetadata.model_id]
+}
+
+Table AIFeedback {
+  feedback_id bigint [pk, increment]
+  model_id bigint [ref: > AIModelMetadata.model_id]
+  prediction_id bigint [ref: > Predictions.prediction_id]
+  actual_value decimal(14,2)
+  feedback_score decimal(5,2)
+  notes text
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+}
+
+//////////////////////////////////////////////////////
+// STAFF, AUTH, RBAC
+//////////////////////////////////////////////////////
+
+Table Staff {
+  staff_id bigint [pk, increment]
+  restaurant_id bigint [not null, ref: > Restaurants.restaurant_id]
+  name varchar(100) [not null]
+  role staff_role [not null]
+  email varchar(100)
+  phone_number varchar(15)
+  salary decimal(12,2)
+  is_active boolean [default: true]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+}
+
+Table Shifts {
+  shift_id bigint [pk, increment]
+  staff_id bigint [not null, ref: > Staff.staff_id]
+  start_time datetime [not null]
+  end_time datetime
+  hours_worked decimal(6,2)
+  pay_amount decimal(12,2)
+}
+
+Table Authentication {
+  auth_id bigint [pk, increment]
+  staff_id bigint [not null, ref: > Staff.staff_id]
+  username varchar(50) [unique, not null]
+  password varchar(255) [not null]
+  last_login timestamp
+  two_factor_enabled boolean [default: false]
+  last_password_change timestamp
+}
+
+Table Roles {
+  role_id bigint [pk, increment]
+  name varchar(50) [unique, not null]
+  description text
+}
+
+Table Permissions {
+  permission_id bigint [pk, increment]
+  name varchar(100) [unique, not null]
+  description text
+}
+
+Table RolePermissions {
+  role_id bigint [ref: > Roles.role_id]
+  permission_id bigint [ref: > Permissions.permission_id]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (role_id, permission_id) [pk]
+  }
+}
+
+Table StaffRoles {
+  staff_id bigint [ref: > Staff.staff_id]
+  role_id bigint [ref: > Roles.role_id]
+  assigned_by bigint [ref: > Staff.staff_id]
+  assigned_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (staff_id, role_id) [pk]
+  }
+}
+
+Table PermissionEndpoints {
+  permission_id bigint [ref: > Permissions.permission_id]
+  endpoint varchar(200)
+  method varchar(10)
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (permission_id, endpoint) [pk]
+  }
+}
+
+//////////////////////////////////////////////////////
+// TAX, FILINGS, QUEUE, LOGGING
+//////////////////////////////////////////////////////
+
+Table TaxFilings {
+  filing_id bigint [pk, increment]
+  restaurant_id bigint [not null, ref: > Restaurants.restaurant_id]
+  tax_type varchar(50) [not null]
+  period_start date [not null]
+  period_end date [not null]
+  outward_supplies decimal(14,2) [default: 0.00]
+  output_tax decimal(14,2) [default: 0.00]
+  input_tax decimal(14,2) [default: 0.00]
+  net_payable decimal(14,2) [default: 0.00]
+  status filing_status [default: 'Generated']
+  filing_date timestamp
+  details json
+}
+
+Table TaxPayments {
+  tax_payment_id bigint [pk, increment]
+  filing_id bigint [ref: > TaxFilings.filing_id]
+  amount decimal(12,2) [not null]
+  payment_date timestamp [default: `CURRENT_TIMESTAMP`, not null]
+  payment_method varchar(50) [not null]
+  reference_number varchar(100)
+}
+
+Table Queue {
+  queue_id bigint [pk, increment]
+  customer_id bigint [ref: > Customers.customer_id]
+  party_size int [not null]
+  estimated_wait_time int
+  queue_time timestamp [default: `CURRENT_TIMESTAMP`, not null]
+  status queue_status [default: 'Waiting']
+  assigned_table_id bigint [ref: > Tables.table_id]
+}
+
+Table AuditLogs {
+  log_id bigint [pk, increment]
+  table_name varchar(100) [not null]
+  record_id bigint [not null]
+  action log_action [not null]
+  old_value json
+  new_value json
+  staff_id bigint [ref: > Staff.staff_id]
+  log_time timestamp [default: `CURRENT_TIMESTAMP`, not null]
+}
+
+//////////////////////////////////////////////////////
+// END OF SCHEMA
+//////////////////////////////////////////////////////

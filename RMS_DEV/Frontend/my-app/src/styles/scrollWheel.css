@@ -1,0 +1,35 @@
+.scroll-wheel-container {
+  position: fixed;
+  right: 16px;
+  z-index: 999;
+  transition: transform 0.1s ease-out, opacity 0.3s;
+}
+
+.scroll-wheel-visible {
+  opacity: 1;
+}
+
+.scroll-wheel-hidden {
+  opacity: 1;
+}
+
+.scroll-wheel-icon {
+  width: 32px;
+  height: 32px;
+  color: #db2777; /* Equivalent to text-pink-600 */
+  transition: opacity 0.3s;
+  animation: spin 1s linear infinite;
+}
+
+.scroll-wheel-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -1,0 +1,197 @@
+.food-panel {
+  position: fixed;
+  right: 0;
+  top: 0;
+  height: 100vh;
+  width: 30%;
+  max-width: 250px;
+  overflow: hidden;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 10;
+}
+
+.food-item {
+  width: 60px;
+  height: 60px;
+  position: absolute;
+  opacity: 0;
+}
+
+/* Flow Animation: Items float upwards */
+.food-panel.flow .food-item {
+  animation: flow 8s infinite ease-in-out;
+}
+.food-panel.flow .item-0 {
+  animation-delay: 0s;
+}
+.food-panel.flow .item-1 {
+  animation-delay: 1s;
+}
+.food-panel.flow .item-2 {
+  animation-delay: 2s;
+}
+.food-panel.flow .item-3 {
+  animation-delay: 3s;
+}
+.food-panel.flow .item-4 {
+  animation-delay: 4s;
+}
+
+@keyframes flow {
+  0% {
+    opacity: 0;
+    transform: translateY(100vh) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(60vh) scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(-20vh) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-40vh) scale(0.5);
+  }
+}
+
+/* Reel Animation: Items slide in from right */
+.food-panel.reel .food-item {
+  animation: reel 6s infinite linear;
+}
+.food-panel.reel .item-0 {
+  left: 10%;
+}
+.food-panel.reel .item-1 {
+  left: 30%;
+}
+.food-panel.reel .item-2 {
+  left: 50%;
+}
+.food-panel.reel .item-3 {
+  left: 70%;
+}
+.food-panel.reel .item-4 {
+  left: 90%;
+}
+
+@keyframes reel {
+  0% {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  20% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  80% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+}
+
+/* Wheel Animation: Items rotate in a circular path */
+.food-panel.wheel .food-item {
+  animation: wheel 10s infinite linear;
+  transform-origin: center center;
+}
+.food-panel.wheel .item-0 {
+  top: 20%;
+  left: 20%;
+}
+.food-panel.wheel .item-1 {
+  top: 40%;
+  left: 60%;
+}
+.food-panel.wheel .item-2 {
+  top: 60%;
+  left: 30%;
+}
+.food-panel.wheel .item-3 {
+  top: 80%;
+  left: 50%;
+}
+.food-panel.wheel .item-4 {
+  top: 30%;
+  left: 80%;
+}
+
+@keyframes wheel {
+  0% {
+    opacity: 0;
+    transform: rotate(0deg) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+    transform: rotate(360deg) scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: rotate(720deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(1080deg) scale(0.5);
+  }
+}
+
+/* Rain Animation: Items fall downwards */
+.food-panel.rain .food-item {
+  animation: rain 7s infinite linear;
+}
+.food-panel.rain .item-0 {
+  left: 15%;
+}
+.food-panel.rain .item-1 {
+  left: 35%;
+}
+.food-panel.rain .item-2 {
+  left: 55%;
+}
+.food-panel.rain .item-3 {
+  left: 75%;
+}
+.food-panel.rain .item-4 {
+  left: 95%;
+}
+
+@keyframes rain {
+  0% {
+    opacity: 0;
+    transform: translateY(-20vh);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(20vh);
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(80vh);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(100vh);
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .food-panel {
+    width: 50%;
+    max-width: 100px;
+    height: 60vh;
+  }
+
+  .food-item {
+    width: 40px;
+    height: 40px;
+  }
+}

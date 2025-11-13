@@ -1,0 +1,191 @@
+/* global.css */
+:root {
+  --primary: #d32f2f;
+  --secondary: #ffb300;
+  --accent: #388e3c;
+  --background: #fafafa;
+  --surface: #ffffff;
+  --text-primary: #2c2c2c;
+  --text-secondary: #555555;
+  --text-teritary: #ffffff;
+  --border: #e0e0e0;
+  --gradient-overlay: rgba(0, 0, 0, 0.4);
+}
+
+body {
+  background-color: var(--background);
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  margin: 0;
+  overflow-y: auto; /* Ensure body is scrollable */
+}
+
+/* Slideshow container */
+.slideshow-container {
+  position: relative;
+  width: 100%;
+  flex: 1; /* Use min-height instead of fixed height */
+  overflow-y: auto; /* Allow scrolling */
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(var(--accent), var(--primary));
+}
+/* Slider */
+.slick-slider,
+.slick-list,
+.slick-track {
+  height: 100vh; /* Slider takes full viewport height */
+  width: 100%;
+}
+
+/* Login card */
+.login-card {
+  background: rgba(255, 255, 255, 0.9);
+  padding: 2rem;
+  width: 100%;
+  max-width: 400px;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Inner container for content */
+.container-content {
+  position: relative; /* Relative to allow flex children to flow naturally */
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  min-height: 100vh; /* Ensure content area is at least full height */
+}
+
+/* Left content */
+.left-content {
+  flex: 1;
+  padding: 2rem;
+  max-width: 600px;
+  color: var(--text-teritary);
+  text-align: center;
+}
+.img-fluid {
+  width: "100%";
+  height: "100%";
+  object-fit: "cover";
+  filter: blur(3px) brightness(0.7);
+}
+.gradinet-bg {
+  background: var(--gradient-overlay);
+}
+.login-left {
+  max-width: "600px";
+  color: var(--text-teritary);
+}
+.button {
+  border-color: var(--secondary);
+  color: var(--secondary);
+}
+/* Login Page Form Tweaks */
+.login-card .form-label {
+  font-size: 0.85rem; /* smaller labels */
+  font-weight: 500;
+}
+
+.login-card .form-control {
+  font-size: 0.9rem; /* smaller input text */
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+}
+
+/* Checkbox + Forgot Password link */
+.login-card .form-check-label,
+.login-card .forgot-link {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.login-card .forgot-link {
+  text-decoration: none;
+}
+.login-card .forgot-link:hover {
+  text-decoration: underline;
+}
+
+/* Login button */
+.login-card .btn {
+  font-size: 0.9rem;
+  padding: 0.5rem;
+  border-radius: 6px;
+}
+
+/* Login page heading text */
+.login-card h3 {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.login-card p {
+  font-size: 0.9rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 992px) {
+  .slideshow-container {
+    min-height: auto; /* Allow container to grow */
+  }
+
+  .container-content {
+    flex-direction: column;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  .left-content {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .login-card {
+    width: 95%;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 576px) {
+  .left-content h1 {
+    font-size: 1.8rem;
+  }
+
+  .left-content p {
+    font-size: 1rem;
+  }
+
+  .login-card {
+    padding: 1.5rem;
+  }
+  .login-card .form-label {
+    font-size: 0.75rem;
+  }
+
+  .login-card .form-control {
+    font-size: 0.8rem;
+    padding: 0.35rem 0.5rem;
+  }
+
+  .login-card h3 {
+    font-size: 1.3rem;
+  }
+
+  .login-card p {
+    font-size: 0.8rem;
+  }
+
+  .login-card .form-check-label,
+  .login-card .forgot-link {
+    font-size: 0.7rem;
+  }
+
+  .login-card .btn {
+    font-size: 0.8rem;
+    padding: 0.4rem;
+  }
+}

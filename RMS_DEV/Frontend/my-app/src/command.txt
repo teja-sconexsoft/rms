@@ -1,0 +1,277 @@
+I have Tried the layout of login column but there is someting needed the 
+is not appealing good please help me with your suggestion and resposive in mobile alos.
+in mobile i want a best desining and i want more mobile freindly 
+and best designg in mobile... i will provide the entire code
+ "import React from "react";
+import Slider from "react-slick";
+import { motion } from "framer-motion";
+import "slick-carousel/slick/slick.css";
+import "slick-carousel/slick/slick-theme.css";
+import { Form, Button } from "react-bootstrap";
+
+const RestaurantShowcaseSlideshow = () => {
+  const images = [
+   "https://cdn-icons-png.flaticon.com/512/3448/3448099.png", // Direct URL for cooking icon
+    "https://cdn-icons-png.flaticon.com/512/4184/4184598.png", // Direct URL for noodle icon
+    "https://cdn-icons-png.flaticon.com/512/1830/1830839.png", // ...and so on
+    "https://cdn-icons-png.flaticon.com/512/3073/3073798.png",
+    "https://cdn-icons-png.flaticon.com/512/3521/3521843.png",
+    "https://cdn-icons-png.flaticon.com/512/561/561611.png"
+  ];
+
+  const settings = {
+    dots: false,
+    infinite: true,
+    autoplay: true,
+    autoplaySpeed: 4000,
+    arrows: false,
+    fade: true, // This enables the built-in fade transition
+    pauseOnHover: false,
+    speed: 1000, // Add this: Duration of the fade transition in ms
+    cssEase: "linear", // Smoothen the fade effect
+  };
+
+  return (
+    <div className="position-relative w-100 vh-100 d-flex justify-content-center align-items-center">
+      <Slider {...settings} className="w-100 h-100">
+        {images.map((src, i) => (
+          <div
+            key={i}
+            className="d-flex justify-content-center align-items-center h-100"
+          >
+            {/* REMOVED FRAMER-MOTION PROPS FROM THE IMG */}
+            <img
+              src={src}
+              alt={`bg-${i}`}
+              className="img-fluid"
+              style={{
+                maxHeight: "100%",
+                margin: "0 auto",
+                objectFit: "contain",
+                opacity: 1, // Ensure opacity is controlled by slick
+              }}
+            />
+          </div>
+        ))}
+      </Slider>
+      {/* Foreground login card (unchanged) */}
+      <motion.div
+        className="login-card position-absolute top-50 start-50 translate-middle p-4 shadow-lg rounded"
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 1 }}
+        style={{
+          background: "rgba(255,255,255,0.9)",
+          width: "70%",
+          maxWidth: "400px",
+        }}
+      >
+        <h3 className="text-center">Welcome Back</h3>
+        <p className="text-center">Sign in to continue</p>
+        <Form>
+          <Form.Group className="mb-3" controlId="formEmail">
+            <Form.Label className="label">Email address</Form.Label>
+            <Form.Control type="email" placeholder="Enter your email" />
+          </Form.Group>
+
+          <Form.Group className="mb-3" controlId="formPassword">
+            <Form.Label className="label">Password</Form.Label>
+            <Form.Control type="password" placeholder="Enter your password" />
+          </Form.Group>
+
+          <div className="d-flex justify-content-between mb-3">
+            <Form.Check type="checkbox" label="Remember me" />
+            <a href="#" className="forgot-link">
+              Forgot Password?
+            </a>
+          </div>
+
+          <div className="d-grid">
+            <Button variant="light" type="submit">
+              Login
+            </Button>
+          </div>
+        </Form>
+
+        <p className="text-center mt-3 form-text">
+          Don’t have an account? <a href="#">Register</a>
+        </p>
+      </motion.div>
+    </div>
+  );
+};
+
+export default RestaurantShowcaseSlideshow;
+" "import React, { FormEvent } from "react";
+import { useDispatch, UseDispatch, useSelector } from "react-redux";
+import type { RootState } from "../state/store";
+import { AppDispatch } from "../state/store";
+import { setCredentails, clearCredentials } from "../features/auth/authSlice";
+import { Container, Row, Col, Form, Button } from "react-bootstrap";
+import { motion } from "framer-motion";
+import "../styles/global.css";
+import RestaurantShowcaseSlideshow from "../components/RestaurantShowcaseSlideshow";
+
+const Login: React.FC = () => {
+  const dispatch = useDispatch<AppDispatch>();
+  const { userName, password } = useSelector((state: RootState) => state.auth);
+  return (
+    <Container fluid className="login-container">
+      <Row className="min-vh-100">
+        {/* Left side (40% Content Area) */}
+        <Col
+          xs={12}
+          md={6}
+          lg={5}
+          className="d-flex flex-column justify-content-center align-items-center login-left"
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1 }}
+          >
+            <h1 className="brand-title">🍴 Restaurant Management</h1>
+            <p className="brand-subtitle text-light">
+              Manage tables, staff, and billing with ease.
+            </p>
+            <motion.img
+              src="https://cdn-icons-png.flaticon.com/512/2921/2921822.png"
+              alt="restaurant-illustration"
+              className="img-fluid mt-4"
+              width="300"
+              animate={{
+                y: [0, -10, 0], // move up and down
+              }}
+              transition={{
+                duration: 2, // slow and smooth
+                repeat: Infinity, // loop forever
+                ease: "easeInOut",
+              }}
+            />
+          </motion.div>
+        </Col>
+
+        {/* Right side (60% Login Card) */}
+        <Col
+          xs={12}
+          md={6}
+          lg={7}
+          className="d-flex justify-content-center align-items-center"
+        >
+          <RestaurantShowcaseSlideshow />
+        </Col>
+      </Row>
+    </Container>
+  );
+};
+
+export default Login;
+" ":root {
+  --primary: #d32f2f;
+  --secondary: #ffb300;
+  --accent: #388e3c;
+  --background: #fafafa;
+  --surface: #ffffff;
+  --text-primary: #2c2c2c;
+  --text-secondary: #555555;
+  --text-teritary: #ffffff;
+  --border: #e0e0e0;
+}
+
+body {
+  background-color: var(--background);
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Hide scrollbar but keep scroll functionality */
+.login-container {
+  min-height: 100vh;
+  overflow: auto; /* scrolling still works */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+}
+
+.login-container::-webkit-scrollbar {
+  width: 0px; /* Chrome, Safari, Opera */
+  background: transparent;
+}
+
+.login-left {
+  background: linear-gradient(
+    135deg,
+    var(--primary),
+    var(--primary),
+    var(--secondary)
+  );
+  color: white;
+  text-align: center;
+  padding: 2rem;
+}
+
+.brand-title {
+  font-size: 2rem;
+  font-weight: bold;
+}
+
+.brand-subtitle {
+  font-size: 1.2rem;
+  max-width: 400px;
+}
+
+.login-card {
+  background: linear-gradient(
+    180deg,
+    var(--primary),
+    var(--secondary),
+    var(--secondary)
+  );
+  padding: 2rem;
+  border-radius: 1rem;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  max-width: 400px;
+}
+
+.login-title {
+  font-weight: bold;
+  color: var(--text-teritary);
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+.form-control:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 0.2rem rgba(56, 142, 60, 0.25);
+}
+
+.label {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.login-sub-title {
+  color: var(--text-primary);
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.forgot-link {
+  color: var(--text-primary);
+}
+
+.forgot-link:hover {
+  text-decoration: underline;
+  color: var(--text-primary);
+}
+
+/* Make particles full screen inside the right column */
+#tsparticles {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.position-absolute > * {
+  z-index: 1; /* Slideshow / Login card appears above particles */
+}
+"

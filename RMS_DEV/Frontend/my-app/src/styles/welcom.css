@@ -1,0 +1,102 @@
+.app-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: white;
+  padding: 2rem;
+}
+
+.app-container h1 {
+  font-size: 2.5rem;
+  font-weight: bold;
+  margin-bottom: 1rem;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.app-container p {
+  font-size: 1.2rem;
+  max-width: 600px;
+  line-height: 1.5;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.welcome-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+.welcome-popup {
+  position: absolute;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 300px;
+  max-width: 90%;
+}
+
+.welcome-image {
+  max-height: 150px;
+  width: 100%;
+  object-fit: contain;
+  margin-bottom: 0.5rem;
+}
+
+.welcome-content {
+  background: white;
+  padding: 1rem;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  text-align: center;
+}
+
+.welcome-title {
+  font-size: 1.25rem;
+  font-weight: bold;
+  margin-bottom: 0.5rem;
+  color: #333;
+}
+
+.welcome-text {
+  font-size: 1rem;
+  color: #555;
+  margin: 0;
+}
+
+@media (max-width: 576px) {
+  .app-container {
+    padding: 1rem;
+  }
+
+  .app-container h1 {
+    font-size: 1.8rem;
+  }
+
+  .app-container p {
+    font-size: 1rem;
+  }
+
+  .welcome-popup {
+    width: 80%;
+    bottom: 1rem;
+    right: 1rem;
+  }
+
+  .welcome-image {
+    max-height: 100px;
+  }
+
+  .welcome-title {
+    font-size: 1rem;
+  }
+
+  .welcome-text {
+    font-size: 0.9rem;
+  }
+}
